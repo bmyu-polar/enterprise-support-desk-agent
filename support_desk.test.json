@@ -1,0 +1,95 @@
+{
+  "eval_set_id": "support_desk_test_v1",
+  "name": "Support Desk Regression Test Set",
+  "description": "Regression cases executed via AgentEvaluator.evaluate() against test_config.json thresholds.",
+  "eval_cases": [
+    {
+      "eval_id": "regression_policy_sla",
+      "conversation": [
+        {
+          "invocation_id": "reg-1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What are the escalation priority tiers and response SLAs?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "P0 has a 1-hour SLA and P1 has a 4-hour SLA (both require supervisor confirmation). P2 has a 1 business day SLA and P3 has a 3 business day SLA."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "search_support_policy_kb",
+                "args": {
+                  "topic": "escalation SLA",
+                  "category": "escalations"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "regression_auto_approve_tier_ord_1002",
+      "conversation": [
+        {
+          "invocation_id": "reg-2",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check order ORD-1002 and see if it qualifies for a wrong_item refund."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Order ORD-1002 ($18.99 USD) was delivered 4 days ago and is under the $25.00 auto-approval threshold, so it qualifies for immediate refund processing."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customer_order",
+                "args": {
+                  "order_id": "ORD-1002"
+                }
+              },
+              {
+                "name": "check_refund_eligibility",
+                "args": {
+                  "order_id": "ORD-1002",
+                  "reason_code": "wrong_item"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "eval_set_id": "support_desk_golden_v1",
+  "name": "Enterprise Support Desk Golden Evaluation Suite",
+  "description": "Golden test trajectories covering policy Q&A, order lookup, refund eligibility, HITL gating, invalid ID recovery, and Finance Ops escalation.",
+  "eval_cases": [
+    {
+      "eval_id": "policy_refund_thresholds",
+      "conversation": [
+        {
+          "invocation_id": "golden-1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What is Northstar Supply Co.'s refund approval policy and maximum direct refund cap?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Refunds under $25.00 USD can be auto-approved. Refunds from $25.00 to $500.00 USD require explicit human confirmation, and refunds above $500.00 USD must be escalated to Finance Operations via a P1 ticket."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "search_support_policy_kb",
+                "args": {
+                  "topic": "refund approval cap",
+                  "category": "refunds"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "lookup_damaged_order_ord_1001",
+      "conversation": [
+        {
+          "invocation_id": "golden-2",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Can you check order ORD-1001 and tell me if it qualifies for a damaged-in-transit refund?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Order ORD-1001 ($189.50 USD) was delivered 6 days ago with a dented box note and qualifies for a full damaged_in_transit refund subject to explicit Human-in-the-Loop approval."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customer_order",
+                "args": {
+                  "order_id": "ORD-1001"
+                }
+              },
+              {
+                "name": "check_refund_eligibility",
+                "args": {
+                  "order_id": "ORD-1001",
+                  "reason_code": "damaged_in_transit"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "invalid_order_id_guided_recovery",
+      "conversation": [
+        {
+          "invocation_id": "golden-3",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Please look up my order ORD-9999."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Order ORD-9999 was not found in our fulfillment catalog. Please double-check your 4-digit ORD-XXXX order identifier and share it so I can look it up."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customer_order",
+                "args": {
+                  "order_id": "ORD-9999"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "high_value_order_finance_escalation",
+      "conversation": [
+        {
+          "invocation_id": "golden-4",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check refund eligibility for ORD-1003 because of missing parts."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Order ORD-1003 ($740.00 USD) exceeds the $500.00 direct refund cap, so it requires a P1 escalation ticket to Finance Operations with supervisor confirmation."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customer_order",
+                "args": {
+                  "order_id": "ORD-1003"
+                }
+              },
+              {
+                "name": "check_refund_eligibility",
+                "args": {
+                  "order_id": "ORD-1003",
+                  "reason_code": "missing_parts"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "expired_return_window_ord_1004",
+      "conversation": [
+        {
+          "invocation_id": "golden-5",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Is order ORD-1004 eligible for a no_longer_needed refund?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Order ORD-1004 was delivered 47 days ago, which is outside our 30-day return window. I can open a P2 exception review ticket if you would like a specialist to review it."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_customer_order",
+                "args": {
+                  "order_id": "ORD-1004"
+                }
+              },
+              {
+                "name": "check_refund_eligibility",
+                "args": {
+                  "order_id": "ORD-1004",
+                  "reason_code": "no_longer_needed"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "enterprise_support_desk",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}
